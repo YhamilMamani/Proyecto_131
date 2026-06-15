@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Plataforma de Trámites Académicos</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet"/>
+  <style>
+    :root {
+      --azul-institucional: #1a3a5c;
+      --azul-medio: #2563a8;
+      --azul-claro: #e8f0fb;
+      --acento: #e67e22;
+      --gris-fondo: #f4f6fa;
+      --texto: #1e2a38;
+    }
+
+    body {
+      background: var(--gris-fondo);
+      color: var(--texto);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    /* ---- NAVBAR ---- */
+    .navbar-brand span { color: var(--acento); font-weight: 800; }
+    #navbar { background: var(--azul-institucional); }
+    #navbar .nav-link { color: rgba(255,255,255,.8); }
+    #navbar .nav-link:hover, #navbar .nav-link.active { color: #fff; }
+
+    /* ---- SIDEBAR ---- */
+    #sidebar {
+      width: 240px; min-height: calc(100vh - 56px);
+      background: #fff;
+      border-right: 1px solid #dde3ed;
+      padding-top: 1.5rem;
+    }
+    #sidebar .nav-link {
+      color: var(--texto);
+      border-radius: 8px;
+      margin: 2px 8px;
+      padding: 10px 14px;
+      font-size: .9rem;
+      display: flex; align-items: center; gap: 10px;
+    }
+    #sidebar .nav-link:hover { background: var(--azul-claro); color: var(--azul-medio); }
+    #sidebar .nav-link.active { background: var(--azul-claro); color: var(--azul-medio); font-weight: 600; }
+    #sidebar .nav-link i { font-size: 1.15rem; }
+
+    /* ---- MAIN ---- */
+    #main-content { flex: 1; padding: 2rem; overflow-y: auto; }
+
+    /* ---- CARDS ---- */
+    .stat-card {
+      border: none; border-radius: 12px;
+      padding: 1.5rem; background: #fff;
+      box-shadow: 0 1px 6px rgba(0,0,0,.07);
+    }
+    .stat-card .stat-num { font-size: 2.2rem; font-weight: 700; line-height: 1; }
+    .stat-card .stat-label { font-size: .82rem; color: #6b7280; margin-top: 4px; }
+    .stat-card .stat-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+    }
+
+    /* ---- TABLE ---- */
+    .table-card { background: #fff; border-radius: 12px; box-shadow: 0 1px 6px rgba(0,0,0,.07); overflow: hidden; }
+    .table thead th { background: var(--azul-institucional); color: #fff; font-weight: 500; font-size: .85rem; border: none; }
+    .table tbody tr:hover { background: var(--azul-claro); }
+    .table td, .table th { vertical-align: middle; padding: .8rem 1rem; }
+
+    /* ---- BADGES ---- */
+    .badge-pendiente   { background: #fef3c7; color: #92400e; }
+    .badge-en_proceso  { background: #dbeafe; color: #1e40af; }
+    .badge-resuelto    { background: #d1fae5; color: #065f46; }
+    .badge-rechazado   { background: #fee2e2; color: #991b1b; }
+    .badge-estado {
+      padding: .35em .8em; border-radius: 20px;
+      font-size: .78rem; font-weight: 600;
+    }
+
+    /* ---- SECTIONS ---- */
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* ---- AUTH ---- */
+    #auth-screen {
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--azul-institucional) 0%, var(--azul-medio) 100%);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .auth-card {
+      background: #fff; border-radius: 20px;
+      padding: 2.5rem; width: 100%; max-width: 420px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.25);
+    }
+    .auth-logo { font-size: 2.5rem; color: var(--azul-institucional); margin-bottom: .5rem; }
+    .auth-card h2 { font-size: 1.4rem; font-weight: 700; color: var(--azul-institucional); }
+    .auth-card .subtitle { color: #6b7280; font-size: .9rem; margin-bottom: 1.5rem; }
+    .tab-auth .nav-link { color: var(--texto); border-radius: 8px 8px 0 0; }
+    .tab-auth .nav-link.active { color: var(--azul-medio); font-weight: 600; border-bottom: 3px solid var(--azul-medio); }
+
+    /* ---- FORM ---- */
+    .form-label { font-size: .85rem; font-weight: 600; color: var(--texto); }
+    .form-control, .form-select { border-radius: 8px; border-color: #d1d5db; font-size: .9rem; }
+    .form-control:focus, .form-select:focus { border-color: var(--azul-medio); box-shadow: 0 0 0 3px rgba(37,99,168,.15); }
+    .btn-primary { background: var(--azul-medio); border-color: var(--azul-medio); }
+    .btn-primary:hover { background: var(--azul-institucional); border-color: var(--azul-institucional); }
+
+    /* ---- PAGE HEADER ---- */
+    .page-header { margin-bottom: 1.5rem; }
+    .page-header h1 { font-size: 1.6rem; font-weight: 700; margin: 0; }
+    .page-header p { color: #6b7280; margin: 0; font-size: .9rem; }
+
+    /* ---- MODAL ---- */
+    .modal-header { background: var(--azul-institucional); color: #fff; border-radius: 12px 12px 0 0; }
+    .modal-header .btn-close { filter: invert(1); }
+    .modal-content { border-radius: 12px; border: none; }
+  </style>
+</head>
+<body>
+
+<!-- =================== AUTH SCREEN =================== -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="text-center">
+      <div class="auth-logo"><i class="bi bi-mortarboard-fill"></i></div>
+      <h2>Trámites Académicos</h2>
+      <p class="subtitle">Universidad Central — Sistema de Gestión</p>
+    </div>
+
+    <ul class="nav tab-auth border-bottom mb-4" id="authTab">
+      <li class="nav-item"><a class="nav-link active px-4" href="#" onclick="showAuthTab('login')">Ingresar</a></li>
+      <li class="nav-item"><a class="nav-link px-4" href="#" onclick="showAuthTab('registro')">Registrarse</a></li>
+    </ul>
+
+    <!-- LOGIN -->
+    <div id="tab-login">
+      <div class="mb-3">
+        <label class="form-label">Correo electrónico</label>
+        <input type="email" id="login-correo" class="form-control" placeholder="correo@universidad.edu"/>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Contraseña</label>
+        <input type="password" id="login-password" class="form-control" placeholder="••••••••"/>
+      </div>
+      <div id="login-error" class="alert alert-danger py-2 d-none"></div>
+      <button class="btn btn-primary w-100 mt-2" onclick="login()">
+        <i class="bi bi-box-arrow-in-right me-1"></i> Ingresar
+      </button>
+      <p class="text-center text-muted mt-3" style="font-size:.8rem;">
+        Demo: <code>admin@universidad.edu</code> / <code>admin123</code><br>
+        o <code>juan@estudiante.edu</code> / <code>juan123</code>
+      </p>
+    </div>
+
+    <!-- REGISTRO -->
+    <div id="tab-registro" class="d-none">
+      <div class="mb-3">
+        <label class="form-label">Nombre completo</label>
+        <input type="text" id="reg-nombre" class="form-control" placeholder="Tu nombre"/>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Correo electrónico</label>
+        <input type="email" id="reg-correo" class="form-control" placeholder="correo@universidad.edu"/>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Contraseña</label>
+        <input type="password" id="reg-password" class="form-control" placeholder="Mínimo 6 caracteres"/>
+      </div>
+      <div id="reg-error" class="alert alert-danger py-2 d-none"></div>
+      <div id="reg-ok" class="alert alert-success py-2 d-none"></div>
+      <button class="btn btn-primary w-100 mt-2" onclick="registro()">
+        <i class="bi bi-person-plus me-1"></i> Crear cuenta
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- =================== APP SCREEN =================== -->
+<div id="app-screen" class="d-none">
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg" id="navbar" style="height:56px;">
+    <div class="container-fluid px-3">
+      <span class="navbar-brand mb-0 h1 text-white">
+        <i class="bi bi-mortarboard me-2"></i>Trámites <span>Académicos</span>
+      </span>
+      <div class="ms-auto d-flex align-items-center gap-3">
+        <span class="text-white-50" style="font-size:.85rem;" id="nav-usuario"></span>
+        <button class="btn btn-sm btn-outline-light" onclick="logout()">
+          <i class="bi bi-box-arrow-right"></i> Salir
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="d-flex" style="height:calc(100vh - 56px);">
+
+    <!-- SIDEBAR -->
+    <nav id="sidebar">
+      <ul class="nav flex-column" id="sidebar-nav">
+        <li class="nav-item">
+          <a class="nav-link active" href="#" onclick="showSection('dashboard')">
+            <i class="bi bi-grid-1x2"></i> Panel principal
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#" onclick="showSection('solicitudes')">
+            <i class="bi bi-file-earmark-text"></i> Mis solicitudes
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#" onclick="showSection('nueva')">
+            <i class="bi bi-plus-circle"></i> Nueva solicitud
+          </a>
+        </li>
+        <!-- Admin only -->
+        <li class="nav-item admin-only d-none">
+          <a class="nav-link" href="#" onclick="showSection('gestion')">
+            <i class="bi bi-sliders"></i> Gestionar trámites
+          </a>
+        </li>
+        <li class="nav-item admin-only d-none">
+          <a class="nav-link" href="#" onclick="showSection('reportes')">
+            <i class="bi bi-bar-chart-line"></i> Reportes
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- MAIN -->
+    <div id="main-content">
+
+      <!-- DASHBOARD -->
+      <div id="sec-dashboard" class="section active">
+        <div class="page-header d-flex justify-content-between align-items-start">
+          <div>
+            <h1>Panel principal</h1>
+            <p>Resumen de tus trámites académicos</p>
+          </div>
+        </div>
+        <div class="row g-3 mb-4" id="stats-row"></div>
+        <div class="table-card p-3">
+          <h6 class="fw-bold mb-3">Solicitudes recientes</h6>
+          <div id="tabla-recientes"></div>
+        </div>
+      </div>
+
+      <!-- MIS SOLICITUDES -->
+      <div id="sec-solicitudes" class="section">
+        <div class="page-header d-flex justify-content-between align-items-center">
+          <div>
+            <h1>Mis solicitudes</h1>
+            <p>Consulta y administra tus trámites</p>
+          </div>
+          <button class="btn btn-primary" onclick="showSection('nueva')">
+            <i class="bi bi-plus-lg me-1"></i> Nueva
+          </button>
+        </div>
+        <!-- Filtros -->
+        <div class="bg-white rounded-3 p-3 mb-3 shadow-sm d-flex gap-2 flex-wrap">
+          <select id="filtro-estado" class="form-select" style="width:160px;" onchange="cargarSolicitudes()">
+            <option value="">Todos los estados</option>
+            <option value="pendiente">Pendiente</option>
+            <option value="en_proceso">En proceso</option>
+            <option value="resuelto">Resuelto</option>
+            <option value="rechazado">Rechazado</option>
+          </select>
+          <select id="filtro-tipo" class="form-select" style="width:200px;" onchange="cargarSolicitudes()">
+            <option value="">Todos los tipos</option>
+          </select>
+        </div>
+        <div class="table-card" id="tabla-solicitudes"></div>
+      </div>
+
+      <!-- NUEVA SOLICITUD -->
+      <div id="sec-nueva" class="section">
+        <div class="page-header">
+          <h1>Nueva solicitud</h1>
+          <p>Completa el formulario para registrar tu trámite</p>
+        </div>
+        <div class="bg-white rounded-3 p-4 shadow-sm" style="max-width:640px;">
+          <div class="mb-3">
+            <label class="form-label">Tipo de trámite *</label>
+            <select id="nueva-tipo" class="form-select"></select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Título *</label>
+            <input type="text" id="nueva-titulo" class="form-control" placeholder="Describe brevemente tu solicitud"/>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Descripción detallada *</label>
+            <textarea id="nueva-desc" class="form-control" rows="5" placeholder="Explica con detalle tu solicitud..."></textarea>
+          </div>
+          <div id="nueva-error" class="alert alert-danger py-2 d-none"></div>
+          <div id="nueva-ok" class="alert alert-success py-2 d-none"></div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-primary px-4" onclick="crearSolicitud()">
+              <i class="bi bi-send me-1"></i> Enviar solicitud
+            </button>
+            <button class="btn btn-outline-secondary" onclick="showSection('solicitudes')">Cancelar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- GESTIÓN ADMIN -->
+      <div id="sec-gestion" class="section">
+        <div class="page-header">
+          <h1>Gestionar trámites</h1>
+          <p>Administra y responde todas las solicitudes</p>
+        </div>
+        <div class="bg-white rounded-3 p-3 mb-3 shadow-sm d-flex gap-2 flex-wrap">
+          <select id="admin-filtro-estado" class="form-select" style="width:160px;" onchange="cargarAdmin()">
+            <option value="">Todos los estados</option>
+            <option value="pendiente">Pendiente</option>
+            <option value="en_proceso">En proceso</option>
+            <option value="resuelto">Resuelto</option>
+            <option value="rechazado">Rechazado</option>
+          </select>
+          <select id="admin-filtro-tipo" class="form-select" style="width:200px;" onchange="cargarAdmin()">
+            <option value="">Todos los tipos</option>
+          </select>
+        </div>
+        <div class="table-card" id="tabla-admin"></div>
+      </div>
+
+      <!-- REPORTES -->
+      <div id="sec-reportes" class="section">
+        <div class="page-header">
+          <h1>Reportes</h1>
+          <p>Estadísticas y consultas personalizadas</p>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="bg-white rounded-3 p-4 shadow-sm">
+              <h6 class="fw-bold mb-3"><i class="bi bi-pie-chart me-2 text-primary"></i>Solicitudes por estado</h6>
+              <div id="reporte-estados"></div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="bg-white rounded-3 p-4 shadow-sm">
+              <h6 class="fw-bold mb-3"><i class="bi bi-bar-chart me-2 text-primary"></i>Solicitudes por tipo</h6>
+              <div id="reporte-tipos"></div>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="bg-white rounded-3 p-4 shadow-sm">
+              <h6 class="fw-bold mb-3"><i class="bi bi-people me-2 text-primary"></i>Estudiantes más frecuentes</h6>
+              <div id="reporte-frecuentes"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /main-content -->
+  </div>
+</div>
+
+<!-- ===== MODAL DETALLE / EDITAR ===== -->
+<div class="modal fade" id="modalSolicitud" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-file-earmark-text me-2"></i><span id="modal-title-txt">Detalle</span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-footer" id="modal-footer"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const API = 'http://127.0.0.1:5000/api';
+let token = localStorage.getItem('token');
+let currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+let tipos = [];
+let modalBS;
+
+// ===================== AUTH =====================
+
+function showAuthTab(tab) {
+  document.getElementById('tab-login').classList.toggle('d-none', tab !== 'login');
+  document.getElementById('tab-registro').classList.toggle('d-none', tab !== 'registro');
+  document.querySelectorAll('.tab-auth .nav-link').forEach(l => l.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+async function login() {
+  const correo = document.getElementById('login-correo').value;
+  const password = document.getElementById('login-password').value;
+  const errEl = document.getElementById('login-error');
+  errEl.classList.add('d-none');
+
+  try {
+    const res = await fetch(`${API}/auth/login`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({correo, password})
+    });
+    const data = await res.json();
+    if (!res.ok) { errEl.textContent = data.error; errEl.classList.remove('d-none'); return; }
+    token = data.token;
+    currentUser = data.usuario;
+    localStorage.setItem('token', token);
+    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+    initApp();
+  } catch(e) {
+    errEl.textContent = 'No se pudo conectar al servidor. ¿Está ejecutándose Flask?';
+    errEl.classList.remove('d-none');
+  }
+}
+
+async function registro() {
+  const nombre = document.getElementById('reg-nombre').value;
+  const correo = document.getElementById('reg-correo').value;
+  const password = document.getElementById('reg-password').value;
+  const errEl = document.getElementById('reg-error');
+  const okEl = document.getElementById('reg-ok');
+  errEl.classList.add('d-none'); okEl.classList.add('d-none');
+
+  const res = await fetch(`${API}/auth/registro`, {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({nombre, correo, password})
+  });
+  const data = await res.json();
+  if (!res.ok) { errEl.textContent = data.error; errEl.classList.remove('d-none'); return; }
+  okEl.textContent = '¡Cuenta creada! Ya puedes ingresar.';
+  okEl.classList.remove('d-none');
+}
+
+function logout() {
+  token = null; currentUser = null;
+  localStorage.removeItem('token');
+  localStorage.removeItem('currentUser');
+  document.getElementById('app-screen').classList.add('d-none');
+  document.getElementById('auth-screen').style.display = 'flex';
+}
+
+// ===================== APP INIT =====================
+
+function initApp() {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app-screen').classList.remove('d-none');
+  document.getElementById('nav-usuario').textContent = `${currentUser.nombre} (${currentUser.rol})`;
+  modalBS = new bootstrap.Modal(document.getElementById('modalSolicitud'));
+
+  if (currentUser.rol === 'admin') {
+    document.querySelectorAll('.admin-only').forEach(el => el.classList.remove('d-none'));
+  }
+
+  cargarTipos().then(() => {
+    showSection('dashboard');
+  });
+}
+
+if (token && currentUser) initApp();
+
+// ===================== SECTIONS =====================
+
+function showSection(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('#sidebar-nav .nav-link').forEach(l => l.classList.remove('active'));
+  document.getElementById(`sec-${name}`).classList.add('active');
+
+  const sectionMap = {
+    dashboard: 0, solicitudes: 1, nueva: 2, gestion: 3, reportes: 4
+  };
+  const links = document.querySelectorAll('#sidebar-nav .nav-link');
+  if (links[sectionMap[name]]) links[sectionMap[name]].classList.add('active');
+
+  if (name === 'dashboard') cargarDashboard();
+  if (name === 'solicitudes') cargarSolicitudes();
+  if (name === 'nueva') cargarFormNueva();
+  if (name === 'gestion') cargarAdmin();
+  if (name === 'reportes') cargarReportes();
+}
+
+// ===================== API HELPERS =====================
+
+function authHeaders() {
+  return {'Content-Type':'application/json', 'Authorization': `Bearer ${token}`};
+}
+
+async function cargarTipos() {
+  const res = await fetch(`${API}/tipos`);
+  tipos = await res.json();
+
+  // Populamos todos los selects de tipo
+  ['filtro-tipo', 'admin-filtro-tipo', 'nueva-tipo'].forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    const isFilter = id !== 'nueva-tipo';
+    sel.innerHTML = isFilter ? '<option value="">Todos los tipos</option>' : '';
+    tipos.forEach(t => {
+      const opt = document.createElement('option');
+      opt.value = t.id; opt.textContent = t.nombre;
+      sel.appendChild(opt);
+    });
+  });
+}
+
+// ===================== DASHBOARD =====================
+
+async function cargarDashboard() {
+  const res = await fetch(`${API}/consultas/resumen`, {headers: authHeaders()});
+  const data = await res.json();
+
+  const colors = {
+    pendiente: ['#fef3c7','#d97706'],
+    en_proceso: ['#dbeafe','#2563eb'],
+    resuelto: ['#d1fae5','#059669'],
+    rechazado: ['#fee2e2','#dc2626']
+  };
+
+  const iconos = {
+    total: 'bi-collection', pendiente: 'bi-hourglass-split',
+    en_proceso: 'bi-arrow-clockwise', resuelto: 'bi-check-circle', rechazado: 'bi-x-circle'
+  };
+
+  const statsRow = document.getElementById('stats-row');
+  const stats = [
+    {label:'Total solicitudes', num: data.total, key:'total', bg:'#e8f0fb', color:'#1a3a5c'},
+    {label:'Pendientes', num: data.por_estado.pendiente, key:'pendiente', bg: colors.pendiente[0], color: colors.pendiente[1]},
+    {label:'En proceso', num: data.por_estado.en_proceso, key:'en_proceso', bg: colors.en_proceso[0], color: colors.en_proceso[1]},
+    {label:'Resueltos', num: data.por_estado.resuelto, key:'resuelto', bg: colors.resuelto[0], color: colors.resuelto[1]},
+    {label:'Rechazados', num: data.por_estado.rechazado, key:'rechazado', bg: colors.rechazado[0], color: colors.rechazado[1]},
+  ];
+
+  statsRow.innerHTML = stats.map(s => `
+    <div class="col-6 col-md-4 col-xl-2-4">
+      <div class="stat-card d-flex justify-content-between align-items-center">
+        <div>
+          <div class="stat-num">${s.num}</div>
+          <div class="stat-label">${s.label}</div>
+        </div>
+        <div class="stat-icon" style="background:${s.bg};color:${s.color}">
+          <i class="bi ${iconos[s.key]}"></i>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  // Tabla recientes
+  const resR = await fetch(`${API}/solicitudes`, {headers: authHeaders()});
+  const solicitudes = await resR.json();
+  document.getElementById('tabla-recientes').innerHTML = tablaHTML(solicitudes.slice(0,5), false);
+}
+
+// ===================== SOLICITUDES =====================
+
+async function cargarSolicitudes() {
+  const estado = document.getElementById('filtro-estado').value;
+  const tipo = document.getElementById('filtro-tipo').value;
+  let url = `${API}/solicitudes?`;
+  if (estado) url += `estado=${estado}&`;
+  if (tipo) url += `tipo_id=${tipo}`;
+
+  const res = await fetch(url, {headers: authHeaders()});
+  const data = await res.json();
+  document.getElementById('tabla-solicitudes').innerHTML = tablaHTML(data, true);
+}
+
+function tablaHTML(solicitudes, acciones) {
+  if (!solicitudes.length) return `<p class="text-muted text-center py-4">No hay solicitudes registradas.</p>`;
+  return `
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>#</th><th>Título</th><th>Tipo</th>
+          ${currentUser.rol==='admin'?'<th>Estudiante</th>':''}
+          <th>Estado</th><th>Fecha</th>
+          ${acciones?'<th>Acciones</th>':''}
+        </tr>
+      </thead>
+      <tbody>
+        ${solicitudes.map(s => `
+          <tr>
+            <td class="text-muted" style="font-size:.8rem;">#${s.id}</td>
+            <td>${s.titulo}</td>
+            <td>${s.tipo||'—'}</td>
+            ${currentUser.rol==='admin'?`<td>${s.estudiante||'—'}</td>`:''}
+            <td><span class="badge-estado badge-${s.estado}">${estadoLabel(s.estado)}</span></td>
+            <td style="font-size:.8rem;">${new Date(s.fecha_creacion).toLocaleDateString('es')}</td>
+            ${acciones?`<td><button class="btn btn-sm btn-outline-primary" onclick="verSolicitud(${s.id})"><i class="bi bi-eye"></i></button></td>`:''}
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+function estadoLabel(estado) {
+  return {pendiente:'Pendiente',en_proceso:'En proceso',resuelto:'Resuelto',rechazado:'Rechazado'}[estado] || estado;
+}
+
+// ===================== VER / EDITAR SOLICITUD =====================
+
+async function verSolicitud(id) {
+  const res = await fetch(`${API}/solicitudes/${id}`, {headers: authHeaders()});
+  const s = await res.json();
+  const esAdmin = currentUser.rol === 'admin';
+  const esPendiente = s.estado === 'pendiente';
+
+  document.getElementById('modal-title-txt').textContent = `Solicitud #${s.id}`;
+
+  document.getElementById('modal-body').innerHTML = `
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Título</label>
+        <input class="form-control" id="m-titulo" value="${s.titulo}" ${!esPendiente && !esAdmin?'disabled':''} />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Tipo</label>
+        <select class="form-select" id="m-tipo" ${!esPendiente && !esAdmin?'disabled':''}>
+          ${tipos.map(t=>`<option value="${t.id}" ${t.id==s.tipo_id?'selected':''}>${t.nombre}</option>`).join('')}
+        </select>
+      </div>
+      <div class="col-12">
+        <label class="form-label">Descripción</label>
+        <textarea class="form-control" id="m-desc" rows="4" ${!esPendiente && !esAdmin?'disabled':''}>${s.descripcion}</textarea>
+      </div>
+      ${esAdmin ? `
+      <div class="col-md-6">
+        <label class="form-label">Estado</label>
+        <select class="form-select" id="m-estado">
+          <option value="pendiente" ${s.estado==='pendiente'?'selected':''}>Pendiente</option>
+          <option value="en_proceso" ${s.estado==='en_proceso'?'selected':''}>En proceso</option>
+          <option value="resuelto" ${s.estado==='resuelto'?'selected':''}>Resuelto</option>
+          <option value="rechazado" ${s.estado==='rechazado'?'selected':''}>Rechazado</option>
+        </select>
+      </div>
+      <div class="col-12">
+        <label class="form-label">Respuesta / Observaciones</label>
+        <textarea class="form-control" id="m-respuesta" rows="3">${s.respuesta||''}</textarea>
+      </div>` : `
+      <div class="col-12">
+        <label class="form-label">Estado actual</label>
+        <p><span class="badge-estado badge-${s.estado}">${estadoLabel(s.estado)}</span></p>
+        ${s.respuesta?`<label class="form-label">Respuesta</label><p class="text-muted">${s.respuesta}</p>`:''}
+      </div>`}
+    </div>
+    <div id="m-error" class="alert alert-danger py-2 mt-3 d-none"></div>
+  `;
+
+  const footer = document.getElementById('modal-footer');
+  footer.innerHTML = `<button class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>`;
+
+  if (esAdmin || esPendiente) {
+    const btnGuardar = document.createElement('button');
+    btnGuardar.className = 'btn btn-primary';
+    btnGuardar.innerHTML = '<i class="bi bi-save me-1"></i> Guardar cambios';
+    btnGuardar.onclick = () => guardarSolicitud(s.id, esAdmin);
+    footer.appendChild(btnGuardar);
+  }
+
+  if (esPendiente || esAdmin) {
+    const btnElim = document.createElement('button');
+    btnElim.className = 'btn btn-outline-danger ms-2';
+    btnElim.innerHTML = '<i class="bi bi-trash me-1"></i> Eliminar';
+    btnElim.onclick = () => eliminarSolicitud(s.id);
+    footer.appendChild(btnElim);
+  }
+
+  modalBS.show();
+}
+
+async function guardarSolicitud(id, esAdmin) {
+  const body = {
+    titulo: document.getElementById('m-titulo').value,
+    descripcion: document.getElementById('m-desc').value,
+    tipo_id: parseInt(document.getElementById('m-tipo').value),
+  };
+  if (esAdmin) {
+    body.estado = document.getElementById('m-estado').value;
+    body.respuesta = document.getElementById('m-respuesta').value;
+  }
+
+  const res = await fetch(`${API}/solicitudes/${id}`, {
+    method: 'PUT', headers: authHeaders(), body: JSON.stringify(body)
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    document.getElementById('m-error').textContent = data.error;
+    document.getElementById('m-error').classList.remove('d-none');
+    return;
+  }
+  modalBS.hide();
+  if (esAdmin) cargarAdmin(); else cargarSolicitudes();
+}
+
+async function eliminarSolicitud(id) {
+  if (!confirm('¿Seguro que deseas eliminar esta solicitud?')) return;
+  await fetch(`${API}/solicitudes/${id}`, {method:'DELETE', headers: authHeaders()});
+  modalBS.hide();
+  if (currentUser.rol === 'admin') cargarAdmin(); else cargarSolicitudes();
+}
+
+// ===================== NUEVA SOLICITUD =====================
+
+function cargarFormNueva() {
+  document.getElementById('nueva-titulo').value = '';
+  document.getElementById('nueva-desc').value = '';
+  document.getElementById('nueva-error').classList.add('d-none');
+  document.getElementById('nueva-ok').classList.add('d-none');
+}
+
+async function crearSolicitud() {
+  const titulo = document.getElementById('nueva-titulo').value;
+  const descripcion = document.getElementById('nueva-desc').value;
+  const tipo_id = document.getElementById('nueva-tipo').value;
+  const errEl = document.getElementById('nueva-error');
+  const okEl = document.getElementById('nueva-ok');
+  errEl.classList.add('d-none'); okEl.classList.add('d-none');
+
+  if (!titulo || !descripcion || !tipo_id) {
+    errEl.textContent = 'Todos los campos son obligatorios.';
+    errEl.classList.remove('d-none'); return;
+  }
+
+  const res = await fetch(`${API}/solicitudes`, {
+    method: 'POST', headers: authHeaders(),
+    body: JSON.stringify({titulo, descripcion, tipo_id: parseInt(tipo_id)})
+  });
+  const data = await res.json();
+  if (!res.ok) { errEl.textContent = data.error; errEl.classList.remove('d-none'); return; }
+  okEl.textContent = '¡Solicitud enviada exitosamente!';
+  okEl.classList.remove('d-none');
+  document.getElementById('nueva-titulo').value = '';
+  document.getElementById('nueva-desc').value = '';
+  setTimeout(() => showSection('solicitudes'), 1500);
+}
+
+// ===================== ADMIN GESTIÓN =====================
+
+async function cargarAdmin() {
+  const estado = document.getElementById('admin-filtro-estado').value;
+  const tipo = document.getElementById('admin-filtro-tipo').value;
+  let url = `${API}/solicitudes?`;
+  if (estado) url += `estado=${estado}&`;
+  if (tipo) url += `tipo_id=${tipo}`;
+
+  const res = await fetch(url, {headers: authHeaders()});
+  const data = await res.json();
+  document.getElementById('tabla-admin').innerHTML = tablaHTML(data, true);
+}
+
+// ===================== REPORTES =====================
+
+async function cargarReportes() {
+  const res = await fetch(`${API}/consultas/resumen`, {headers: authHeaders()});
+  const data = await res.json();
+
+  // Por estado
+  const estados = data.por_estado;
+  document.getElementById('reporte-estados').innerHTML = `
+    <div class="d-flex flex-column gap-2">
+      ${Object.entries(estados).map(([k,v]) => `
+        <div class="d-flex justify-content-between align-items-center">
+          <span><span class="badge-estado badge-${k} me-2">${estadoLabel(k)}</span></span>
+          <div class="d-flex align-items-center gap-2" style="width:60%">
+            <div class="flex-grow-1 bg-light rounded" style="height:10px">
+              <div class="rounded" style="height:10px;width:${data.total?Math.round(v/data.total*100):0}%;background:#2563a8"></div>
+            </div>
+            <span class="fw-bold">${v}</span>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+
+  // Por tipo
+  document.getElementById('reporte-tipos').innerHTML = data.por_tipo.length ? `
+    <div class="d-flex flex-column gap-2">
+      ${data.por_tipo.map(t => `
+        <div class="d-flex justify-content-between align-items-center">
+          <span style="font-size:.85rem">${t.tipo}</span>
+          <div class="d-flex align-items-center gap-2" style="width:50%">
+            <div class="flex-grow-1 bg-light rounded" style="height:10px">
+              <div class="rounded" style="height:10px;width:${data.total?Math.round(t.cantidad/data.total*100):0}%;background:#e67e22"></div>
+            </div>
+            <span class="fw-bold">${t.cantidad}</span>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  ` : '<p class="text-muted">Sin datos</p>';
+
+  // Frecuentes
+  const resF = await fetch(`${API}/consultas/frecuentes`, {headers: authHeaders()});
+  const frecuentes = await resF.json();
+  document.getElementById('reporte-frecuentes').innerHTML = frecuentes.length ? `
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead><tr><th>#</th><th>Estudiante</th><th>Correo</th><th>Total trámites</th></tr></thead>
+        <tbody>
+          ${frecuentes.map((f,i) => `
+            <tr>
+              <td>${i+1}</td>
+              <td>${f.nombre}</td>
+              <td class="text-muted">${f.correo}</td>
+              <td><span class="badge bg-primary">${f.total_solicitudes}</span></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  ` : '<p class="text-muted">Sin datos</p>';
+}
+</script>
+</body>
+</html>
